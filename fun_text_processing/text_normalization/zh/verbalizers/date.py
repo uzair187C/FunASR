@@ -23,8 +23,9 @@ class Date(GraphFst):
         graph_no_zero = pynini.cross("0", "")
         graph_year = pynini.closure(graph_digit | graph_zero, 2, 4)
         graph_digit_no_zero = graph_digit | graph_no_zero
-        graph_2_digit_date = (graph_teen + pynutil.insert(UNIT_1e01) + graph_digit_no_zero) | (
-            graph_no_zero + graph_digit
+        # 2024-1-2 has one-digit months and days
+        graph_2_digit_date = (
+            (graph_teen + pynutil.insert(UNIT_1e01) + graph_digit_no_zero) | (graph_no_zero + graph_digit) | graph_digit
         )
 
         date_type1 = (

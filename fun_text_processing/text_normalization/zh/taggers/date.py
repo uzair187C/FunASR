@@ -48,10 +48,7 @@ class Date(GraphFst):
                 | (
                     graph_year ** (2, 3)
                     + "年"
-                    + (
-                        pynini.difference(FUN_CHAR, pynini.union(year_whitelist, FUN_DIGIT))
-                        | (month + "月")
-                    )
+                    + (pynini.difference(FUN_CHAR, pynini.union(year_whitelist, FUN_DIGIT)) | (month + "月"))
                 )
                 # 2000年前 -> 二千年前
                 | (Cardinal().graph_cardinal + "年" + pynini.intersect(FUN_CHAR, year_whitelist))
@@ -62,10 +59,12 @@ class Date(GraphFst):
         year_2_4_digit = pynini.closure(FUN_DIGIT, 2, 4) + delete_date_sign
         year_4_digit = pynini.closure(FUN_DIGIT, 4, 4) + delete_date_sign
         year_2_digit_with_zero = "0" + FUN_DIGIT + delete_date_sign
-        month_no_day_with_zero = "0" + FUN_DIGIT
-        month_no_day = pynini.closure(FUN_DIGIT, 2, 2)
-        month = pynini.closure(FUN_DIGIT, 1, 2) + delete_date_sign
-        day = pynini.closure(FUN_DIGIT, 1, 2)
+        # Only real months and days, so 2010-2020 is not read as month 20
+        non_zero = pynini.difference(FUN_DIGIT, "0")
+        month_no_day_with_zero = "0" + non_zero
+        month_no_day = month_no_day_with_zero | "10" | "11" | "12"
+        month = (month_no_day | non_zero) + delete_date_sign
+        day = pynini.union("0" + non_zero, non_zero, pynini.union("1", "2") + FUN_DIGIT, "30", "31")
 
         # 2012/01/28
         date_type1 = (
