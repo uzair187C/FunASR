@@ -83,3 +83,22 @@ def test_common_units_in_ranges_and_words(normalizer, written, spoken):
 )
 def test_years_and_quantities_before_overlapping_words(normalizer, written, spoken):
     assert normalizer.normalize(written, verbose=False) == spoken
+
+
+@pytest.mark.parametrize(
+    "written,spoken",
+    [
+        ("20-30个", "二十到三十个"),
+        ("3-5本", "三到五本"),
+        ("2-3天", "二到三天"),
+        ("5~6岁", "五到六岁"),
+        ("1-2年", "一到二年"),
+        ("100-200万", "一百到二百万"),
+        ("第3-5页", "第三到五页"),
+        ("2024年3-5月", "二零二四年三到五月"),
+        ("2020-2021年", "二零二零到二零二一年"),
+        ("-3个", "负三个"),
+    ],
+)
+def test_ranges_before_other_units(normalizer, written, spoken):
+    assert normalizer.normalize(written, verbose=False) == spoken

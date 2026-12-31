@@ -27,15 +27,21 @@ class Measure(GraphFst):
             + pynutil.insert('"')
         )
         # A "-" before these units is mostly a range: 20-30人 -> 二十到三十人
-        units_unsigned = pynini.string_file(get_abs_path("data/measure/units_zh_unsigned.tsv"))
+        # The other Chinese units (20-30个, 3-5天, 1-2年) count things too
+        units_unsigned = pynini.string_file(get_abs_path("data/measure/units_zh_unsigned.tsv")) | units_zh
         unsigned = Cardinal().graph_unsigned
         to = pynini.cross(pynini.union("-", "~"), "到")
+        # Years are read digit by digit: 2020-2021年 -> 二零二零到二零二一年
+        year = (
+            pynini.string_file(get_abs_path("data/number/digit.tsv"))
+            | pynini.string_file(get_abs_path("data/number/zero.tsv"))
+        ) ** 4
         graph |= (
             pynutil.insert('cardinal { integer: "')
-            + (unsigned + to).ques
-            + unsigned
-            + pynutil.insert('" } units: "')
-            + units_unsigned
+            + (
+                ((unsigned + to).ques + unsigned + pynutil.insert('" } units: "') + units_unsigned)
+                | pynutil.add_weight(year + to + year + pynutil.insert('" } units: "') + "年", -0.1)
+            )
             + pynutil.insert('"')
         )
         percent_graph = (
